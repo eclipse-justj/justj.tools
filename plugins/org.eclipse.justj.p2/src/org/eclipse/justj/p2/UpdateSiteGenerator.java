@@ -625,9 +625,22 @@ public class UpdateSiteGenerator
             String repositoryName = projectLabel + ' ' + getRepositoryVersion(destinationMetadataRepository) + ' ' + getLabel(buildType);
             destinationMetadataRepository.setProperty(IRepository.PROP_NAME, repositoryName);
 
-            if (commit != null)
+            var effectiveCommit = commit;
+            if ("release".equals(buildType))
             {
-              destinationMetadataRepository.setProperty("commit", commit);
+              try
+              {
+                effectiveCommit = getMetadataRepositoryManager().loadRepository(((ICompositeRepository<?>)getCompositeMetadataRepository()).getChildren().get(0), null).getProperty(
+                  "commit");
+              }
+              catch (ProvisionException e)
+              {
+              }
+            }
+
+            if (effectiveCommit != null)
+            {
+              destinationMetadataRepository.setProperty("commit", effectiveCommit);
             }
 
             boolean forceSave = false;
